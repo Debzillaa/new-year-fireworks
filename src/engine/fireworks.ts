@@ -1,3 +1,4 @@
+import type { FireworkAudio } from "./audio";
 import type { FlashState, RGB, Viewport } from "./types";
 
 interface TrailPoint {
@@ -79,6 +80,16 @@ const PALETTES: Array<[RGB, RGB]> = [
   [SILVER, ICE_BLUE],
 ];
 
+const SHELL_INTENSITY: Record<ShellType, number> = {
+  "grand-opening": 1.0,
+  kamuro: 0.78,
+  double: 0.74,
+  palm: 0.68,
+  chrysanthemum: 0.65,
+  peony: 0.52,
+  strobe: 0.48,
+};
+
 function pick<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
@@ -135,6 +146,7 @@ export class FireworksEngine {
   private grandExploded = false;
   private endlessStarted = false;
   private grandExplodeTime = -1;
+  private audio?: FireworkAudio;
 
   public flash: FlashState = {
     alpha: 0,
@@ -142,6 +154,10 @@ export class FireworksEngine {
     y: 0,
     color: CHAMPAGNE,
   };
+
+  constructor(audio?: FireworkAudio) {
+    this.audio = audio;
+  }
 
   public get hasHeroExploded(): boolean {
     return this.grandExploded;
@@ -179,6 +195,7 @@ export class FireworksEngine {
       shellType: "grand-opening",
     });
     this.grandLaunched = true;
+    this.audio?.playLaunch(true);
   }
 
   public launchRandom(vp: Viewport, targetX?: number, targetY?: number): void {
@@ -221,6 +238,7 @@ export class FireworksEngine {
       isGrand: false,
       shellType,
     });
+    this.audio?.playLaunch(false);
   }
 
   private addParticle(p: Particle, maxParticles: number): void {
@@ -261,6 +279,7 @@ export class FireworksEngine {
       color: r.color,
     };
 
+    this.audio?.playBurst(SHELL_INTENSITY[r.shellType]);
     this.spawnSmoke(r.x, r.y, r.color, r.isGrand);
 
     if (r.shellType === "grand-opening") {
@@ -620,6 +639,7 @@ export class FireworksEngine {
 
       if (p.life <= 0) {
         if (p.crackle && this.particles.length < maxParticles - 10) {
+          this.audio?.playCrackle(0.6);
           for (let k = 0; k < 4; k++) {
             const a = (Math.PI * 2 * k) / 4 + Math.random() * 0.5;
             const s = 18 + Math.random() * 28;
@@ -750,7 +770,6 @@ export class FireworksEngine {
         }
       }
 
-      // Fast cached radial glow stamp
       const sprite = this.getGlowSprite(color);
       const glowSize = p.size * p.glowScale * (0.6 + 0.4 * lifeRatio);
       ctx.globalAlpha = alpha;
