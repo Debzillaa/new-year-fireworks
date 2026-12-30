@@ -1,4 +1,3 @@
-import type { FireworkAudio } from "./audio";
 import type { FlashState, RGB, Viewport } from "./types";
 
 interface TrailPoint {
@@ -80,16 +79,6 @@ const PALETTES: Array<[RGB, RGB]> = [
   [SILVER, ICE_BLUE],
 ];
 
-const SHELL_INTENSITY: Record<ShellType, number> = {
-  "grand-opening": 1.0,
-  kamuro: 0.78,
-  double: 0.74,
-  palm: 0.68,
-  chrysanthemum: 0.65,
-  peony: 0.52,
-  strobe: 0.48,
-};
-
 function pick<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
@@ -146,7 +135,6 @@ export class FireworksEngine {
   private grandExploded = false;
   private endlessStarted = false;
   private grandExplodeTime = -1;
-  private audio?: FireworkAudio;
 
   public flash: FlashState = {
     alpha: 0,
@@ -154,10 +142,6 @@ export class FireworksEngine {
     y: 0,
     color: CHAMPAGNE,
   };
-
-  constructor(audio?: FireworkAudio) {
-    this.audio = audio;
-  }
 
   public get hasHeroExploded(): boolean {
     return this.grandExploded;
@@ -195,7 +179,6 @@ export class FireworksEngine {
       shellType: "grand-opening",
     });
     this.grandLaunched = true;
-    this.audio?.playLaunch(true);
   }
 
   public launchRandom(vp: Viewport, targetX?: number, targetY?: number): void {
@@ -238,7 +221,6 @@ export class FireworksEngine {
       isGrand: false,
       shellType,
     });
-    this.audio?.playLaunch(false);
   }
 
   private addParticle(p: Particle, maxParticles: number): void {
@@ -279,14 +261,12 @@ export class FireworksEngine {
       color: r.color,
     };
 
-    this.audio?.playBurst(SHELL_INTENSITY[r.shellType]);
     this.spawnSmoke(r.x, r.y, r.color, r.isGrand);
 
     if (r.shellType === "grand-opening") {
       this.grandExploded = true;
       this.grandExplodeTime = 0;
 
-      // 1. Massive weeping golden Kamuro dome
       const outerCount = Math.round(310 * density);
       for (let i = 0; i < outerCount; i++) {
         const dir = randomSphereDir();
@@ -315,7 +295,6 @@ export class FireworksEngine {
         );
       }
 
-      // 2. Shimmering silver-gold mid-layer strobes
       const strobeCount = Math.round(95 * density);
       for (let i = 0; i < strobeCount; i++) {
         const dir = randomSphereDir();
@@ -343,7 +322,6 @@ export class FireworksEngine {
         );
       }
 
-      // 3. Warm rose-gold inner pistil
       const coreCount = Math.round(75 * density);
       for (let i = 0; i < coreCount; i++) {
         const dir = randomSphereDir();
@@ -514,7 +492,6 @@ export class FireworksEngine {
         );
       }
     } else {
-      // Chrysanthemum
       for (let i = 0; i < Math.round(135 * density); i++) {
         const dir = randomSphereDir();
         const speed = (105 + Math.random() * 52) * scale;
@@ -572,7 +549,6 @@ export class FireworksEngine {
     this.flash.alpha = Math.max(0, this.flash.alpha - dt * 0.48);
     const windX = Math.sin(elapsed * 0.35) * 9;
 
-    // Smoke puffs
     for (let i = this.smoke.length - 1; i >= 0; i--) {
       const s = this.smoke[i];
       s.x += (s.vx + windX * 0.4) * dt;
@@ -582,7 +558,6 @@ export class FireworksEngine {
       if (s.life <= 0) this.smoke.splice(i, 1);
     }
 
-    // Rockets
     for (let i = this.rockets.length - 1; i >= 0; i--) {
       const r = this.rockets[i];
       r.trail.push({ x: r.x, y: r.y });
@@ -622,7 +597,6 @@ export class FireworksEngine {
       }
     }
 
-    // Particles
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i];
       p.trail.push({ x: p.x, y: p.y });
@@ -639,7 +613,6 @@ export class FireworksEngine {
 
       if (p.life <= 0) {
         if (p.crackle && this.particles.length < maxParticles - 10) {
-          this.audio?.playCrackle(0.6);
           for (let k = 0; k < 4; k++) {
             const a = (Math.PI * 2 * k) / 4 + Math.random() * 0.5;
             const s = 18 + Math.random() * 28;
@@ -672,7 +645,6 @@ export class FireworksEngine {
   }
 
   public draw(ctx: CanvasRenderingContext2D, vp: Viewport, time: number): void {
-    // 1. Faint illuminated burst smoke
     if (this.smoke.length > 0) {
       ctx.save();
       for (const s of this.smoke) {
@@ -693,7 +665,6 @@ export class FireworksEngine {
     ctx.globalCompositeOperation = "lighter";
     ctx.lineCap = "round";
 
-    // 2. Atmospheric sky bloom from active burst
     if (this.flash.alpha > 0.01) {
       const radius = Math.max(vp.width, vp.horizonY) * 0.8;
       const grad = ctx.createRadialGradient(
@@ -714,7 +685,6 @@ export class FireworksEngine {
       ctx.fillRect(0, 0, vp.width, vp.horizonY);
     }
 
-    // 3. Rockets
     for (const r of this.rockets) {
       if (r.trail.length > 1) {
         for (let i = 1; i < r.trail.length; i++) {
@@ -734,7 +704,6 @@ export class FireworksEngine {
       ctx.drawImage(sprite, r.x - gs * 0.5, r.y - gs * 0.5, gs, gs);
     }
 
-    // 4. Particles with smooth tapered trails & cached optical bloom
     for (const p of this.particles) {
       if (p.y > vp.horizonY) continue;
       const lifeRatio = Math.max(0, p.life / p.maxLife);

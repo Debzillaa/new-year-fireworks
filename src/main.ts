@@ -1,5 +1,4 @@
 import "./style.css";
-import { FireworkAudio } from "./engine/audio";
 import { CaptionRenderer } from "./engine/caption";
 import { FireworksEngine } from "./engine/fireworks";
 import { ForegroundRenderer } from "./engine/foreground";
@@ -8,36 +7,14 @@ import type { Viewport } from "./engine/types";
 
 const canvas = document.getElementById("scene-canvas") as HTMLCanvasElement;
 const ctx = canvas.getContext("2d", { alpha: false })!;
-const soundToggle = document.getElementById(
-  "sound-toggle",
-) as HTMLButtonElement;
 
 const skyCanvas = document.createElement("canvas");
 const skyCtx = skyCanvas.getContext("2d", { alpha: false })!;
 
-const audio = new FireworkAudio();
-const fireworks = new FireworksEngine(audio);
+const fireworks = new FireworksEngine();
 const skyline = new SkylineRenderer();
 const foreground = new ForegroundRenderer();
 const caption = new CaptionRenderer();
-
-let audioUnlocked = false;
-
-function updateSoundIcon(): void {
-  soundToggle.textContent = !audioUnlocked || audio.isMuted ? "🔇" : "🔊";
-}
-
-soundToggle.addEventListener("click", (e: MouseEvent) => {
-  e.stopPropagation();
-  if (!audioUnlocked) {
-    audio.unlock();
-    audioUnlocked = true;
-    updateSoundIcon();
-    return;
-  }
-  audio.toggleMute();
-  updateSoundIcon();
-});
 
 const vp: Viewport = {
   width: 0,
@@ -114,12 +91,6 @@ function drawRiverReflection(time: number): void {
 }
 
 canvas.addEventListener("pointerdown", (e: PointerEvent) => {
-  if (!audioUnlocked) {
-    audio.unlock();
-    audioUnlocked = true;
-    updateSoundIcon();
-  }
-
   if (!fireworks.hasHeroExploded) return;
   const rect = canvas.getBoundingClientRect();
   const x = e.clientX - rect.left;
