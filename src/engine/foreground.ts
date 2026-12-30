@@ -14,7 +14,6 @@ export class ForegroundRenderer {
     ctx.roundRect(26, 119, 308, 3, 1);
     ctx.rect(50, 122, 8, 24);
     ctx.rect(302, 122, 8, 24);
-    // Subtle bench armrests
     ctx.roundRect(24, 96, 6, 16, 2);
     ctx.roundRect(330, 96, 6, 16, 2);
     ctx.fill();
@@ -52,15 +51,18 @@ export class ForegroundRenderer {
     ctx.closePath();
     ctx.fill();
 
+    const hairSway = Math.sin(time * 1.1) * 1.5;
+    if (!isRimPass) {
+      ctx.save();
+      ctx.fillStyle = "rgb(46, 26, 19)";
+    }
+
+    // Back of tilted head resting on his shoulder
     ctx.beginPath();
     ctx.ellipse(156, 48, 13.4, 15.0, -0.34, 0, Math.PI * 2);
     ctx.fill();
 
-    const hairSway = Math.sin(time * 1.1) * 1.5;
-    if (!isRimPass) {
-      ctx.save();
-      ctx.fillStyle = "#070c1a";
-    }
+    // Long flowing hair cascading down her back
     ctx.beginPath();
     ctx.moveTo(144, 42);
     ctx.quadraticCurveTo(152, 29, 167, 36);
@@ -72,6 +74,7 @@ export class ForegroundRenderer {
     ctx.quadraticCurveTo(146, 58, 144, 42);
     ctx.closePath();
     ctx.fill();
+
     if (!isRimPass) {
       ctx.restore();
     }
@@ -156,7 +159,7 @@ export class ForegroundRenderer {
     ctx.translate(originX, originY);
     ctx.scale(scale, scale);
 
-    // Pass 1: Soft ambient city-glow rim (always present so silhouettes feel grounded)
+    // Pass 1: Soft ambient city-glow rim
     ctx.save();
     ctx.translate(0, -1.2);
     ctx.fillStyle = "rgba(130, 165, 220, 0.16)";
