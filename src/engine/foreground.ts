@@ -54,7 +54,8 @@ export class ForegroundRenderer {
     const hairSway = Math.sin(time * 1.1) * 1.5;
     if (!isRimPass) {
       ctx.save();
-      ctx.fillStyle = "rgb(46, 26, 19)";
+      // Deep jet-black with subtle contrast against the #04060e silhouette & night river
+      ctx.fillStyle = "#14161f";
     }
 
     // Back of tilted head resting on his shoulder
@@ -146,7 +147,6 @@ export class ForegroundRenderer {
     const originX = (vp.width - renderW) * 0.5;
     const originY = vp.height - renderH;
 
-    // Dark riverside embankment floor
     ctx.fillStyle = "#03050b";
     ctx.fillRect(
       0,
