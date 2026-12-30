@@ -1,4 +1,5 @@
 import "./style.css";
+import { FireworkAudio } from "./engine/audio";
 import { CaptionRenderer } from "./engine/caption";
 import { FireworksEngine } from "./engine/fireworks";
 import { ForegroundRenderer } from "./engine/foreground";
@@ -7,14 +8,36 @@ import type { Viewport } from "./engine/types";
 
 const canvas = document.getElementById("scene-canvas") as HTMLCanvasElement;
 const ctx = canvas.getContext("2d", { alpha: false })!;
+const soundToggle = document.getElementById(
+  "sound-toggle",
+) as HTMLButtonElement;
 
 const skyCanvas = document.createElement("canvas");
 const skyCtx = skyCanvas.getContext("2d", { alpha: false })!;
 
-const fireworks = new FireworksEngine();
+const audio = new FireworkAudio();
+const fireworks = new FireworksEngine(audio);
 const skyline = new SkylineRenderer();
 const foreground = new ForegroundRenderer();
 const caption = new CaptionRenderer();
+
+let audioUnlocked = false;
+
+function updateSoundIcon(): void {
+  soundToggle.textContent = !audioUnlocked || audio.isMuted ? "🔇" : "🔊";
+}
+
+soundToggle.addEventListener("click", (e: MouseEvent) => {
+  e.stopPropagation();
+  if (!audioUnlocked) {
+    audio.unlock();
+    audioUnlocked = true;
+    updateSoundIcon();
+    return;
+  }
+  audio.toggleMute();
+  updateSoundIcon();
+});
 
 const vp: Viewport = {
   width: 0,
@@ -52,7 +75,6 @@ function drawRiverReflection(time: number): void {
   ctx.fillStyle = riverGrad;
   ctx.fillRect(0, vp.horizonY, vp.width, riverH);
 
-  // Slightly thicker slices on mobile for guaranteed 60fps
   const sliceH = vp.isMobile ? 3.5 : 2.5;
   const maxSrcH = Math.min(vp.horizonY, riverH * 1.15);
 
@@ -81,7 +103,6 @@ function drawRiverReflection(time: number): void {
   }
   ctx.restore();
 
-  // Subtle horizontal water glints
   ctx.save();
   for (let i = 0; i < 16; i++) {
     const ry = vp.horizonY + ((i + 0.5) / 16) * riverH * 0.85;
@@ -93,6 +114,12 @@ function drawRiverReflection(time: number): void {
 }
 
 canvas.addEventListener("pointerdown", (e: PointerEvent) => {
+  if (!audioUnlocked) {
+    audio.unlock();
+    audioUnlocked = true;
+    updateSoundIcon();
+  }
+
   if (!fireworks.hasHeroExploded) return;
   const rect = canvas.getBoundingClientRect();
   const x = e.clientX - rect.left;
