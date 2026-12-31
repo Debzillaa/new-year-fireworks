@@ -18,26 +18,56 @@ export class ForegroundRenderer {
     ctx.roundRect(330, 96, 6, 16, 2);
     ctx.fill();
 
-    // 2. Man (left, back-facing, natural head/neck/shoulders)
+    // 2. Man (left, back-facing, head tilted toward woman with messy hair)
+    // Neck & broad shoulders
     ctx.beginPath();
-    ctx.ellipse(122, 36, 15.2, 17.2, -0.04, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(121, 25, 14.2, 8.2, -0.08, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.moveTo(114, 49);
-    ctx.lineTo(130, 49);
-    ctx.quadraticCurveTo(133, 58, 146, 61);
+    ctx.moveTo(116, 49);
+    ctx.lineTo(133, 49);
+    ctx.quadraticCurveTo(136, 58, 148, 61);
     ctx.quadraticCurveTo(161, 65, 160, 86);
     ctx.lineTo(157, 111);
     ctx.lineTo(86, 111);
     ctx.lineTo(84, 86);
     ctx.quadraticCurveTo(84, 65, 99, 60);
-    ctx.quadraticCurveTo(112, 57, 114, 49);
+    ctx.quadraticCurveTo(113, 57, 116, 49);
     ctx.closePath();
     ctx.fill();
+
+    // Tilted head resting gently against the woman's head
+    ctx.save();
+    ctx.translate(133, 37);
+    ctx.rotate(0.26);
+
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 14.8, 16.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Messy, tousled hairstyle (overlapping tufts & windblown strands)
+    ctx.beginPath();
+    ctx.moveTo(-15, 2);
+    ctx.quadraticCurveTo(-19, -5, -14, -10);
+    ctx.quadraticCurveTo(-17, -15, -10, -16);
+    ctx.quadraticCurveTo(-12, -22, -4, -19);
+    ctx.quadraticCurveTo(-2, -25, 3, -20);
+    ctx.quadraticCurveTo(9, -24, 10, -17);
+    ctx.quadraticCurveTo(17, -18, 14, -11);
+    ctx.quadraticCurveTo(20, -9, 15, -3);
+    ctx.quadraticCurveTo(18, 2, 13, 5);
+    ctx.lineTo(-13, 5);
+    ctx.closePath();
+    ctx.fill();
+
+    // Extra loose cowlicks/tufts for natural silhouette texture
+    ctx.beginPath();
+    ctx.moveTo(-8, -17);
+    ctx.quadraticCurveTo(-13, -23, -5, -21);
+    ctx.moveTo(4, -19);
+    ctx.quadraticCurveTo(11, -25, 11, -16);
+    ctx.moveTo(-14, -8);
+    ctx.quadraticCurveTo(-20, -12, -13, -13);
+    ctx.fill();
+
+    ctx.restore();
 
     // 3. Woman (center-right, head resting gently on his shoulder, long flowing hair)
     ctx.beginPath();
@@ -54,7 +84,6 @@ export class ForegroundRenderer {
     const hairSway = Math.sin(time * 1.1) * 1.5;
     if (!isRimPass) {
       ctx.save();
-      // Deep jet-black with subtle contrast against the #04060e silhouette & night river
       ctx.fillStyle = "#14161f";
     }
 
@@ -80,34 +109,34 @@ export class ForegroundRenderer {
       ctx.restore();
     }
 
-    // 4. Black Cat (right side of bench, back-facing, pointed ears, seated posture)
+    // 4. Black Cat (sitting closer right beside the woman, back-facing, pointed ears)
     if (!isRimPass) {
       ctx.save();
       ctx.fillStyle = "#020308";
     }
     ctx.beginPath();
-    ctx.moveTo(240, 111);
-    ctx.quadraticCurveTo(234, 92, 241, 77);
-    ctx.quadraticCurveTo(244, 71, 246, 67);
-    ctx.lineTo(260, 67);
-    ctx.quadraticCurveTo(262, 71, 265, 77);
-    ctx.quadraticCurveTo(272, 92, 266, 111);
+    ctx.moveTo(216, 111);
+    ctx.quadraticCurveTo(210, 92, 217, 77);
+    ctx.quadraticCurveTo(220, 71, 222, 67);
+    ctx.lineTo(236, 67);
+    ctx.quadraticCurveTo(238, 71, 241, 77);
+    ctx.quadraticCurveTo(248, 92, 242, 111);
     ctx.closePath();
     ctx.fill();
 
     ctx.beginPath();
-    ctx.ellipse(253, 59, 11.2, 9.6, 0, 0, Math.PI * 2);
+    ctx.ellipse(229, 59, 11.2, 9.6, 0, 0, Math.PI * 2);
     ctx.fill();
 
     const twitch = Math.sin(time * 0.9) > 0.96 ? Math.sin(time * 32) * 1.4 : 0;
     ctx.beginPath();
-    ctx.moveTo(242, 57);
-    ctx.lineTo(241, 41);
-    ctx.lineTo(250, 52);
+    ctx.moveTo(218, 57);
+    ctx.lineTo(217, 41);
+    ctx.lineTo(226, 52);
     ctx.closePath();
-    ctx.moveTo(264, 57);
-    ctx.lineTo(265 + twitch, 41);
-    ctx.lineTo(256, 52);
+    ctx.moveTo(240, 57);
+    ctx.lineTo(241 + twitch, 41);
+    ctx.lineTo(232, 52);
     ctx.closePath();
     ctx.fill();
 
@@ -115,13 +144,13 @@ export class ForegroundRenderer {
     const sway = Math.sin(time * 2.4) * 11;
     const tipSway = Math.sin(time * 2.4 - 0.75) * 15;
     ctx.beginPath();
-    ctx.moveTo(265, 106);
+    ctx.moveTo(241, 106);
     ctx.bezierCurveTo(
-      284 + sway * 0.35,
+      260 + sway * 0.35,
       107,
-      286 + sway,
+      262 + sway,
       83,
-      294 + tipSway,
+      270 + tipSway,
       62 + Math.abs(sway) * 0.45,
     );
     ctx.lineCap = "round";
